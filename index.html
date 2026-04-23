@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>U8 Sessions Planner</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --panel:#1e293b;
+      --panel2:#334155;
+      --text:#ffffff;
+      --muted:#cbd5e1;
+      --blue:#38bdf8;
+      --purple:#a78bfa;
+      --dark:#0b1220;
+      --border:#475569;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      background:#020617;
+      padding:16px;
+      text-align:center;
+      font-size:22px;
+      font-weight:700;
+      position:sticky;
+      top:0;
+      z-index:1000;
+      border-bottom:1px solid #1f2937;
+    }
+
+    .container{
+      max-width:1000px;
+      margin:0 auto;
+      padding:14px;
+    }
+
+    .session-tabs{
+      display:flex;
+      gap:10px;
+      overflow-x:auto;
+      padding:6px 0 14px;
+      position:sticky;
+      top:61px;
+      background:var(--bg);
+      z-index:999;
+    }
+
+    .session-tabs::-webkit-scrollbar{
+      height:6px;
+    }
+
+    .session-tabs::-webkit-scrollbar-thumb{
+      background:#334155;
+      border-radius:999px;
+    }
+
+    .tab-btn{
+      border:none;
+      border-radius:10px;
+      padding:12px 16px;
+      font-size:16px;
+      white-space:nowrap;
+      cursor:pointer;
+      background:var(--panel2);
+      color:white;
+      flex:0 0 auto;
+    }
+
+    .tab-btn.active{
+      background:#475569;
+      font-weight:700;
+    }
+
+    .session{
+      display:none;
+    }
+
+    .session.active{
+      display:block;
+    }
+
+    .card{
+      background:var(--panel);
+      border-radius:14px;
+      padding:16px;
+      margin-bottom:14px;
+      box-shadow:0 2px 10px rgba(0,0,0,.18);
+    }
+
+    .card h2,.card h3,.card h4{
+      margin-top:0;
+    }
+
+    .muted{
+      color:var(--muted);
+    }
+
+    .drill{
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:14px;
+      margin-top:14px;
+    }
+
+    .drill-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .pill{
+      display:inline-block;
+      padding:5px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      background:var(--dark);
+      color:var(--muted);
+    }
+
+    a{
+      color:#7dd3fc;
+      word-break:break-word;
+    }
+
+    ul,ol{
+      padding-left:22px;
+    }
+
+    .toggle-box{
+      display:none;
+      margin-top:10px;
+      background:var(--dark);
+      border:1px solid #334155;
+      border-radius:10px;
+      padding:12px;
+    }
+
+    .toggle-box.show{
+      display:block;
+    }
+
+    .btn{
+      border:none;
+      border-radius:10px;
+      padding:10px 14px;
+      font-size:15px;
+      font-weight:700;
+      cursor:pointer;
+      color:white;
+      margin-top:8px;
+      margin-right:8px;
+    }
+
+    .btn-blue{
+      background:var(--blue);
+      color:#082f49;
+    }
+
+    .btn-purple{
+      background:var(--purple);
+      color:#1e1b4b;
+    }
+
+    textarea{
+      width:100%;
+      min-height:90px;
+      resize:vertical;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:var(--dark);
+      color:white;
+      padding:12px;
+      font-size:15px;
+      margin-top:10px;
+    }
+
+    .comment-tools{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+
+    .small-note{
+      font-size:14px;
+      color:var(--muted);
+      margin-top:6px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+    }
+
+    th,td{
+      border:1px solid var(--border);
+      padding:10px;
+      text-align:center;
+    }
+
+    th:first-child, td:first-child{
+      text-align:left;
+    }
+
+    .question-block{
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px;
+      margin-top:12px;
+    }
+
+    img.planner-img{
+      width:100%;
+      max-width:420px;
+      display:block;
+      margin:12px auto 0;
+      border-radius:12px;
+      background:white;
+      padding:8px;
+    }
+
+    .review-toggle-wrap{
+      margin-top:18px;
+      border-top:1px solid var(--border);
+      padding-top:14px;
+    }
+
+    .review-toggle-btn{
+      border:none;
+      border-radius:10px;
+      padding:10px 14px;
+      font-size:15px;
+      font-weight:700;
+      cursor:pointer;
+      background:#475569;
+      color:#fff;
+      width:100%;
+    }
+
+    .review-panel{
+      display:none;
+      margin-top:12px;
+      background:var(--dark);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px;
+      overflow-x:auto;
+    }
+
+    .review-panel.show{
+      display:block;
+    }
+
+    .review-note{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:10px;
+    }
+
+    .review-table{
+      width:100%;
+      min-width:1500px;
+      border-collapse:collapse;
+      margin-top:0;
+    }
+
+    .review-table th,
+    .review-table td{
+      border:1px solid var(--border);
+      padding:8px;
+      text-align:center;
+      vertical-align:middle;
+    }
+
+    .review-table th:first-child,
+    .review-table td:first-child{
+      text-align:left;
+      position:sticky;
+      left:0;
+      background:var(--panel);
+      z-index:2;
+      min-width:120px;
+    }
+
+    .review-table th{
+      background:var(--panel2);
+    }
+
+    .review-table select{
+      width:100%;
+      min-width:100px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background:#fff;
+      color:#111827;
+      padding:6px;
+      font-size:12px;
+    }
+
+    @media (max-width: 700px){
+      header{
+        font-size:20px;
+      }
+      .session-tabs{
+        top:57px;
+      }
+      .tab-btn{
+        font-size:15px;
+        padding:10px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>⚽ U8 Sessions Planner</header>
+
+  <div class="container">
+    <div class="session-tabs">
+      <button class="tab-btn active" data-session-btn="s0" onclick="showSession('s0', this)">Session 0</button>
+      <button class="tab-btn" data-session-btn="s1" onclick="showSession('s1', this)">Session 1</button>
+      <button class="tab-btn" data-session-btn="s2" onclick="showSession('s2', this)">Session 2</button>
+      <button class="tab-btn" data-session-btn="s3" onclick="showSession('s3', this)">Session 3</button>
+      <button class="tab-btn" data-session-btn="s4" onclick="showSession('s4', this)">Session 4</button>
+    </div>
+
+    <!-- SESSION 0 -->
+    <section id="s0" class="session active">
+      <div class="card">
+        <h2>⚽ Session 0 – Introduction</h2>
+        <p class="muted">First session to get to know the players, learn preferences, move well, and play.</p>
+      </div>
+
+      <div class="card">
+        <h3>Section 1: Players’ Favorite Position on the Field</h3>
+        <p class="small-note">Tick or untick the boxes. This is only to learn what they enjoy. It does not lock them into one role.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>U8 White Squad</th>
+              <th>GK</th>
+              <th>DEF</th>
+              <th>MID</th>
+              <th>ATT</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Charlie Ash</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td></tr>
+            <tr><td>Eric Groen</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td></tr>
+            <tr><td>Freddie Kennedy</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td></tr>
+            <tr><td>Henry Hiebendaal</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td></tr>
+            <tr><td>Rafferty Kennedy</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td></tr>
+            <tr><td>Sebastian Lyon</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td></tr>
+            <tr><td>Timéo Soler Li</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td></tr>
+          </tbody>
+        </table>
+        <p class="small-note"><strong>Note to myself:</strong> Tell them we will rotate the goalkeeper during the season.</p>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟩 Warm-up / Athlete Development</h3>
+          <span class="pill">20 min</span>
+        </div>
+        <p><a href="https://www.youtube.com/watch?v=INUdtFlDCms" target="_blank">Video link</a> — use drill 2, 3 & 4.</p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'instructions')">📋 Instructions</button>
+        <div class="toggle-box instructions">
+          <p>Make a triangle with 3 cones. Use a different color cone for the starting point. Space the cones 8 to 10m apart. Put a bright object in the middle so the players focus on the center.</p>
+          <p>The player finishing the rep claps at the end for the next starting player.</p>
+        </div>
+
+        <ol>
+          <li>High knees & butt kicks</li>
+          <li>Semi-fast sidestep left, facing the inside of the triangle × 2 reps</li>
+          <li>Semi-fast sidestep right, facing the inside of the triangle × 2 reps</li>
+          <li>Forward sprint, lateral shuffle & forward sprint × 3 reps</li>
+          <li>Roll the ball with the left foot × 2 slow reps, then × 2 faster reps</li>
+          <li>Roll the ball with the right foot × 2 slow reps, then × 2 faster reps</li>
+        </ol>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Eyes on the middle</li>
+            <li>Face the centre of the triangle</li>
+            <li>Stay balanced</li>
+            <li>Quick feet first, then control</li>
+            <li>For exercises 2, 3, 5 and 6, keep the body facing the centre</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟥 Game</h3>
+          <span class="pill">15–20 min</span>
+        </div>
+        <p>3v3 free play</p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Spread out</li>
+            <li>Be brave on the ball</li>
+            <li>Try to dribble</li>
+            <li>Keep playing</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SESSION 1 -->
+    <section id="s1" class="session">
+      <div class="card">
+        <h2>⚽ Session 1 – Dribbling Confidence</h2>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟩 Warm-up</h3>
+          <span class="pill">5–10 min</span>
+        </div>
+        <p><strong>Free dribbling + challenges</strong></p>
+        <ol>
+          <li>Control the ball with the sole, exercise 1 & 2<br><a href="https://www.youtube.com/watch?v=SxI9PjFG_KQ&t=276s" target="_blank">Video link</a></li>
+          <li>Weak foot only — in pairs, pass to each other, control with the strong foot, then pass with the weak foot.</li>
+        </ol>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'instructions')">📋 Instructions</button>
+        <div class="toggle-box instructions">
+          <p>Everyone lines up, takes a ball, and performs the first part together.</p>
+        </div>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Small touches</li>
+            <li>Keep the ball close</li>
+            <li>Use both feet</li>
+            <li>Head up</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>⚡ Athlete Development – Agility & Coordination</h3>
+          <span class="pill">10 min</span>
+        </div>
+        <p><strong>Agility ladder + sprint</strong></p>
+        <ol>
+          <li><a href="https://www.youtube.com/shorts/9yTyH5-jWQQ?feature=share" target="_blank">1 foot each square</a></li>
+          <li><a href="https://www.youtube.com/shorts/CEEuR-wWNp4?feature=share" target="_blank">2 feet each square</a></li>
+        </ol>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'instructions')">📋 Instructions</button>
+        <div class="toggle-box instructions">
+          <p>Complete drill 1 and drill 2, then finish with a 6m sprint.</p>
+        </div>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Quick feet</li>
+            <li>Light on your feet</li>
+            <li>Balance first</li>
+            <li>Sprint hard at the end</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟨 Training 1</h3>
+          <span class="pill">10 min</span>
+        </div>
+        <ol>
+          <li>Gates dribbling<br><a href="https://www.youtube.com/shorts/eDt1CFH7DhA" target="_blank">Video link</a></li>
+          <li>Race by dribbling through gates<br><a href="https://www.youtube.com/shorts/_aVE82Z0-58" target="_blank">Video link</a></li>
+        </ol>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'instructions')">📋 Instructions</button>
+        <div class="toggle-box instructions">
+          <p>Make 4 to 5 gates. Start by going through 2 or 3 times with the strong foot, then repeat with the weak foot.</p>
+        </div>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Find space</li>
+            <li>Head up before the gate</li>
+            <li>Soft touches</li>
+            <li>Use the weak foot too</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟨 Training 2</h3>
+          <span class="pill">10 min</span>
+        </div>
+        <ol>
+          <li>1v1 to a small goal</li>
+          <li>2v2 to a small goal</li>
+        </ol>
+        <p><a href="https://www.youtube.com/watch?v=OpEBhzAzWqY" target="_blank">Video link</a></p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Be brave</li>
+            <li>Attack the space</li>
+            <li>Go fast after your touch</li>
+            <li>Can you beat the defender?</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟥 Game</h3>
+          <span class="pill">15–20 min</span>
+        </div>
+        <p>4v4 free play — encourage dribbling.</p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Dribble when you can</li>
+            <li>Spread out</li>
+            <li>Keep trying</li>
+            <li>Play forward</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SESSION 2 -->
+    <section id="s2" class="session">
+      <div class="card">
+        <h2>⚽ Session 2 – Change of Direction</h2>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟩 Warm-up</h3>
+          <span class="pill">5–10 min</span>
+        </div>
+        <p>Sharks attack</p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Protect the ball</li>
+            <li>Change direction quickly</li>
+            <li>Head up</li>
+            <li>Accelerate away</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>⚡ Athlete Development – Explosive Movement</h3>
+          <span class="pill">10 min</span>
+        </div>
+        <ol>
+          <li>Cone zig-zag & sprint<br><a href="https://www.youtube.com/shorts/KrseGSekkMw" target="_blank">Video link</a></li>
+          <li>Sprint → cut → sprint</li>
+        </ol>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'instructions')">📋 Instructions</button>
+        <div class="toggle-box instructions">
+          <p>For drill 1: run in a zig-zag from right to left over 10m, then come back to the middle with a sprint.</p>
+          <p>For drill 2: sprint 6 to 8m, stop over 1 to 2m, then sprint again.</p>
+        </div>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Bend your knees</li>
+            <li>Push off strongly</li>
+            <li>Change direction under control</li>
+            <li>Explode after the turn</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟨 Training 1</h3>
+          <span class="pill">10 min</span>
+        </div>
+        <p><strong>Dribble + turn at cone → Dribble the cone forest</strong></p>
+        <p><a href="https://www.youtube.com/shorts/WXF3uOQX3AY" target="_blank">Video link</a> — use set 1 & 4</p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'instructions')">📋 Instructions</button>
+        <div class="toggle-box instructions">
+          <p>Line up 8 cones in a single line. Players can dribble through using one foot or both feet. At the end, place around 15 cones to create color gates. Players then dribble through the gate you call or choose.</p>
+        </div>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Small touches in traffic</li>
+            <li>Head up</li>
+            <li>Turn into space</li>
+            <li>Choose the free gate</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟨 Training 2</h3>
+          <span class="pill">10 min</span>
+        </div>
+        <p><strong>1v1 with direction change</strong></p>
+        <p><a href="https://www.youtube.com/shorts/Be9U02oXHlI" target="_blank">Video link</a></p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Sell the move</li>
+            <li>Change speed</li>
+            <li>Push the ball into space</li>
+            <li>Attack after the turn</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟥 Game</h3>
+          <span class="pill">15–20 min</span>
+        </div>
+        <p>4v4</p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Turn away from pressure</li>
+            <li>Find space</li>
+            <li>Keep the ball moving</li>
+            <li>Be brave</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SESSION 3 -->
+    <section id="s3" class="session">
+      <div class="card">
+        <h2>⚽ Session 3 – Passing Basics</h2>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟩 Warm-up</h3>
+          <span class="pill">5–10 min</span>
+        </div>
+        <p><a href="https://www.youtube.com/watch?v=xf1oAmqugkk" target="_blank">Video link</a></p>
+        <p>Jogs, high knees, butt kicks, open gate, closed gate, high kicks.</p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Move properly</li>
+            <li>Good balance</li>
+            <li>Stay light on your feet</li>
+            <li>Ready body shape</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>⚡ Athlete Development – Reaction Speed</h3>
+          <span class="pill">10 min</span>
+        </div>
+        <p><strong>Tennis ball reaction</strong></p>
+        <p><a href="https://www.youtube.com/shorts/cZ60c3HYt7M" target="_blank">Video link</a></p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'instructions')">📋 Instructions</button>
+        <div class="toggle-box instructions">
+          <p>Drop the tennis ball and catch it before it bounces twice. You can also let it bounce once, then sprint after it.</p>
+        </div>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Ready hands</li>
+            <li>Quick reaction</li>
+            <li>Attack the ball</li>
+            <li>Sprint straight away</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟨 Training 1</h3>
+          <span class="pill">10 min</span>
+        </div>
+        <p><strong>Pass & follow</strong></p>
+        <p><a href="https://www.youtube.com/shorts/B02IPyngTlc" target="_blank">Video link</a></p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'instructions')">📋 Instructions</button>
+        <div class="toggle-box instructions">
+          <p>One player stands in the middle between 2 groups of 3 players. The first group passes to the middle player, who returns the pass. The middle player then plays the ball to the second group. Continue for 3 passes, then rotate the middle player.</p>
+          <p>You can add movement for the player who passes to the opposite group, such as a cone slalom or quick feet through the agility ladder.</p>
+        </div>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Firm pass</li>
+            <li>Good first touch</li>
+            <li>Follow your pass</li>
+            <li>Be ready early</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟨 Training 2</h3>
+          <span class="pill">10 min</span>
+        </div>
+        <p><strong>Pass through the gates</strong></p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'instructions')">📋 Instructions</button>
+        <div class="toggle-box instructions">
+          <ul>
+            <li>3 players on each side</li>
+            <li>3 gates in the middle using different color cones</li>
+            <li>2 defenders inside</li>
+            <li>Team A must pass through a gate to Team B</li>
+            <li>Defenders try to intercept</li>
+            <li>1 point for a successful pass through a gate</li>
+            <li>Rotate defenders every 1–2 minutes</li>
+          </ul>
+        </div>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Find the gate early</li>
+            <li>Open your body</li>
+            <li>Pass firm on the ground</li>
+            <li>Move after pass</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟥 Game</h3>
+          <span class="pill">15–20 min</span>
+        </div>
+        <p>4v4 — 2 passes before scoring.</p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Two passes before scoring</li>
+            <li>Move after passing</li>
+            <li>Support the ball</li>
+            <li>Look for the next pass</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SESSION 4 -->
+    <section id="s4" class="session">
+      <div class="card">
+        <h2>⚽ Session 4 – First Touch</h2>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟩 Warm-up</h3>
+          <span class="pill">5–10 min</span>
+        </div>
+        <p><strong>Ball control (throw + control)</strong></p>
+        <p><a href="https://www.youtube.com/shorts/Wzca9coOGIY" target="_blank">Video link</a></p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'instructions')">📋 Instructions</button>
+        <div class="toggle-box instructions">
+          <p>Set up 4 disk gates in a line and one cone gate further up. Start from the coach to the player.</p>
+          <p>The coach passes to the player on the opposite side in line with the cones. The player passes back, then moves through the first gate to receive again and return the pass. Continue through each gate.</p>
+          <p>At the final gate, the player slows down and checks back. The coach plays a pass before the gate, the player returns it, then the coach plays one final pass toward the gate entrance. The player runs through the gate, receives, and finishes with a shot.</p>
+        </div>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Pass and follow your pass</li>
+            <li>Go through the gate, receive, and play it back</li>
+            <li>Keep moving through each gate</li>
+            <li>Last one: slow down and check back</li>
+            <li>One-two, then go through and finish</li>
+            <li>First touch under control</li>
+            <li>Stay on the move</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>⚡ Athlete Development – Reaction Speed</h3>
+          <span class="pill">10 min</span>
+        </div>
+        <p><strong>Practice coordination</strong></p>
+        <p><a href="https://www.youtube.com/shorts/ULJcTGx2lpg" target="_blank">Video link</a></p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'instructions')">📋 Instructions</button>
+        <div class="toggle-box instructions">
+          <p>See the photo below for the coordination pattern. Use it as your setup reference.</p>
+        </div>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Quick feet</li>
+            <li>Stay balanced</li>
+            <li>Watch the pattern</li>
+            <li>Control before speed</li>
+          </ul>
+        </div>
+
+        <img class="planner-img" src="data:image/webp;base64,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" alt="Session 4 athlete development coordination pattern">
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟨 Training 1</h3>
+          <span class="pill">10 min</span>
+        </div>
+        <p><strong>Control + pass</strong></p>
+        <p><a href="https://www.youtube.com/watch?v=w8PbZQHf83M" target="_blank">Video link</a> — drill 1, 2, 3</p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'instructions')">📋 Instructions</button>
+        <div class="toggle-box instructions">
+          <p>Make a triangle with 3 cones, 8 to 10m apart.</p>
+          <ol>
+            <li>2–3 players per cone. The first player makes a firm pass to the player opposite, then jogs to follow the pass. The receiving player controls and passes firmly to the next group. Use the strong foot.</li>
+            <li>Repeat the same pattern using the weak foot.</li>
+            <li>One player jogs forward with the ball toward another player. At halfway, they pass to the player at the cone. The cone player controls, passes back, receives again, then dribbles forward to take the other player’s place.</li>
+            <li>Third Man Run — see photo below.</li>
+          </ol>
+          <p><strong>Third Man Run sequence:</strong></p>
+          <ul>
+            <li>Pass: Player A → Player B</li>
+            <li>Bounce pass: Player B → Player C, quickly</li>
+            <li>Run: Player A runs forward</li>
+            <li>Shoot</li>
+          </ul>
+        </div>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Good first touch</li>
+            <li>Pass firm</li>
+            <li>Follow your pass</li>
+            <li>Open your body</li>
+            <li>Pass and move</li>
+            <li>Bounce pass quickly</li>
+            <li>Time your run</li>
+            <li>Finish calmly</li>
+          </ul>
+        </div>
+
+        <img class="planner-img" src="data:image/webp;base64,UklGRk4UAABXRUJQVlA4IEIUAAAQkACdASqLAUABPpFGnUqlpCYiI7QKwMASCWNuzmNagCfggscT8o/SP3fNk946p2cTjjy/uXv+t9uv0G9E/9n9QP7cf7n2LfMZ5v/pL/qHqC/r9/9+yJ9Cbzav+9+1HxN/t5/yP8J7T2rLT06SbXOQDbN4DuH2nI/4uhI/2RggIYeMuCLj2gz/1KJkJ9eBCIfnOlFobx3T4e985aySTIWUfXhN9J701Y4uwz6rEeyEqEq89gepF71c5Ikwweq0UnHIb4EejQ8CW+zn4RotbamqQzgXemyi4HY+Bjh4r1cBUlj7QbCMJfuSuZGIQzmwGluB3CXt96yFeRCYr34ltMAp8KX4zjeRNalzmoZUtJ7EENkXFk+9U/0vlgN1t+gfpyoICNzdmEFQaL5Dg+ESWQ8R8owe4APDxoWG6E5lRCW4Z991PgvHojj5rBLytM+jtbkI2hbb9kaEBHutr5jpyH9DunpD0Kx7BI2u8aoZ5VRpV59Rce2n/WmlZkNM5JJX30A/LSFF2amA+amCu+wJdi+/5OG95ZR1BwX6dtxhBHOLHI2+f3vt0ndz7OqsDfVq1KKI0H7Qw84/cYr0PW0VUkUufau8203thgkYJlwkuSQC8RhRLKdZImtrMaameNapAkNcVnOrr1fQbjhoa13u5l3a28wHq8PEu5goxQn3SuBaBW8HXFAm0r1GO4WFqyTUoDMvODPvgTDYUxuMgT7WbSDa6lPM2R+YhBNNmRcVslzRaf2pmvLqb0yMm10LfLg5zpmJeuR4IoNOCee4iR+MZFwxmFVJ2MmatTg/1oX0AchxuIyr8XMXa59FDX329OhbLc+RY1oFgrHpKM+NKiK5ky3Do3mFW9/fH/pG+CUSRqVQIkcALPrE7KDIl7qUT5ZJG4DfaRxUVgO6C9pwxGVJZGeRdnwJzLyD5tyv3MDgF7T3KdbSNjy26IHG6+/G71uwGG7AlFzoJebRYcBTAzrP1PFdylZBKEzOd/pfXVhEvGpZWcW4/mWCjqDRvjMdRhhg8BC2rXEczSI8/mYwmAHH40tY2eVAVVQrySmYTwhpovE6yA1rKOQYSpcXvU4K+crAVX22U+pBrNsOHEqufEoafP5JpFHbc+W3WpdAmI00zHZb0UuueAwImtepuMLOdviW1388wNoB75WMCA8KhoOEuLpbQrsSTOnGnWE6grLshMIxaYjtJZQb01loyjMASqni1FdtdlP91q3upqJ3I9NYLtT8GRB5GVMxuEDAPmB6PQgwsE4ut66NheCXane27rNBZyKWLEeoUoTCRUiyoMRJQbev3/1DfXhPrI3SQMI3GQNSER6fuV8sCclcQqvPesiXrtnr07SxZ3oxJEsyYYTFH0IVSSMSrpjzULM8a+K/K4lAuG4bo+YFndQ5nAZbR6yJuJQE0hXHOf4SxEBfSYxMwlXJVQjK2zz8y784ehFQ9TlvFlOmEXjmnFb87Iv7jN0H6fEGTYcQ5ey8XK+EGm206p2pSWCFl+tLLp77q4klyhCpT+qyPO0+beRq+dXRw1B0PRKyHDYTZV0zRGAA/v9or+asl9HeuhV1+fOFzU0XIQ3MvxPfK7zCXWuv6uRTxep9A9hH2bWg+kBJcAwXtjLdY2U94XO7kHyCVqyPdgJsVgdtIfVkvo7WzPtTahALpjjGWgm7cRox9qmBLTSp/jFnhdbRH/w/zG1ivl9Q/MmDgYDwk3a7ey2qDp3wV7x3AJRxSdC7E3R1VgiNfQOBkAQro8MZPLiJkwT7r3dnHpS7D1wh6hQhZeGsyLFAGAUUhbpv+np0MDj973Onc2DtCKYr3NLhFqd6yh0ZEJ/9HtUK8FbovbFjH8z2HWHii3+tYMD1gpU1MBp4MO5qYoGI/9q3bTOjQ8r5hEpHmdkeaYSqCtHRomk5tIJlv+0IUfSRDv6Mal6unlOiBmXWldty6/U7Ih9rTcKK34KNQV6H+pI6EOcPsXn0r1bBpaK1lqEhkpoyncdgbv0Tnbt7jCjsyxysvPYOJ8Suy1BAs6RIjRakt70Q0bOQuZ8TbwR4MOJ/xkwTVx5+nw6y/sHdJvdRfOlexOmYd2jsycOzqf7C2Ff5D96UBJEI3I+R0nVlBc+21y+3dT2yN4U8Q2RpbfD2QNMFQLsb+6SCn0ASDdvfMFcatypgOScUXgOEGR2G7t7R+cbsPdsllB9lmgUTMeW41YQcJM2AWXR+u1aRJZDOAyOkNZ7oxrQ7NIBZJgCCrQF6ZTqGxiM32JvP2cTqfgeGc/7RPJxQjkhkypL2L4QaFbG5z7uEuRYL6ja+fhAixhWLch5ps8p1u01zADb03NR/cJYScYyDLf2gymOKlx13ZQfl4ZcgMD80/LBfSV3+LZBOvEAUDvB/lG1lFYbPxN9/DX/WVQdDffxsTsc462HxTjz2GvX/tAC9jStEM7fmv4f8C/ZeZpuuala6IP+sCYaO2BedeUS65GfRhMqcTObTxfrMmty4Hh1pXKiRWX2ofvNNL08Q+DXJQ/hm1E2CFwlf3+HxxAAxrirGCEWVNgt9AzsZjNy1zJffnL0jkkA+mLTCDOSsqZX+mKjGUXUs85dIEHG5AGwWIAfj1wdVa4r62PwwRsRoEi6BYHcGcryGMX+KdwjDSyJbUZ+u8fhY1kU2VaFAe1YFZJuW5+DFp5s2eJQ2iTMLFA/yi4IMydtWb9wLgRExyK7tTs1QH9ZhcIBkohorLQho+MtBybG35l/xwHvMZKZCGmj2yFMMcbfUSqgLy0TdkzXABeh19ZcP0NgLm4iML40G2P/ejCe8TYdo4YQP4+reTClMM/Hogjzvjk75RAMnk09GmSjSG27eZdsq0yHVGsuUQZE3P/9n0lKhpZaLzsMh5p/GjnRrRa76SDmt5hVp3RdUUvEqS5N8X+keMOtiEk3i3e9DP7LjzDwEX8WSHtAgPAim0xvo2gh8nq9V0TBpnxcvXnvjL1GqlFI9hr6XPOKMpPHzfVlqHQrU5HyYUFUKcl05Liy1DoZeFe9Pxq08TwYlVFL4Uy4lA0OD9fJtgQOkI3NeF3xFGLMlVkefoVaz8VNs6a4SlsOMsgXLqJtSSDZKN9RdQNGrw6r+P/ngcx5JegTAwdtNddyfm83cgoVUr+DyEZH3o8TF01VxhdIEB3KaztxopRd+0QnFLUOEH7XfG+Hg5gPVPWAzTGbWPBtJMBFt29sh2CmqWgRuEHPTEyCPAELBYE1ZXiUlM+AfvjQAizpr552LvcU1lRBlgzF6+TaGBn51dF8v9ckPHuK2EcSN5OyGUoe/EextMTTt+uXo+kI23PORDzbivnnsKkUfSUQVWkseH0+crt01ffwd9ZAblPFECCI/2MlyWAHSP3McLnE7pjFpGvlDQ71yodi3zKsEDOZ7w151IAji42MUgVl9b8gTHpYbDXxV0VRlOj5csM3Fb/qX5miCI2ju86/L6s9ITVhYhTkJE3+/SXWREuDpkuQEjP0fN7zYi+eKgxdjmsW9gwNz7aPQcW6HsNQD/jwYg6n8kn9un4jUoQyqGrX2RTt/uJ0NW5mCn/wQZa1DR0qebQqgi4e2/U+V7fXapOQlPFts9KNc5QcqYTEyGytOp5SPFjGDB8Qm97cF+tAh/LKfR2Sh+AsE17sPQu1tL2ALkCBY5agheoeQ3T4LDOspoYnZddDRuQjEEikGOhfxQbT9wZQRQjLwS/1cRqm9JVaCG6lN5svT3P3qej0Fo8z197nJYU4eNF8p5+VWUA4oUPRSC2/7TflA07omglQbfoi4Aouf9B90vcCdNfXB3K+nc6g2Kt4zPBc4z6eDmt7zuDIG8PUq6YPdrvRhX4MtpNOltZaR5nE66b4396mi0UV2ohrYzTpJK5dUIq7Nc2/J8awtCPQdzHAboZtXGBMRSOKLfpnFDwP+/lo2tsSOaOi+PKIypPsexfRSOV41qecX5azDIk3acaPci77M3QeFEogChi/629jvNbn4/IZWS3OQE8uXBGdtI7YmcSrlKkMYBnwPxxPbUTSP8dhnD6qJMJ5kNavNGdQMNuEE03AyuUhHuZ5vOc41Je/i7p3/o5uIW4sZie2WV8y0Mt/ejt2ONdIXr1R8QCqGHaqow588fmeElhWsVN3OffYxwPsXCpdkJGnUS/0LaWsUFhd/aU8fHgTpf0dGP3g2BGPp3vmTCV4tHDuUwYOOKRsrqaLk+YxowHSPIdJryE0/TQEeLS+3g35LJ/hLmmgxmppR8nFy8z2/GpAPaVYFYgwQ2/3Lgfhr7vsA1j00827wlTrGhth6UtImt/oG9UXx3CpTuB3yfBfqJ4A6gfkRbALi4zyLMIqR3mVJKQAaeJ1zkTKaNiFj5ZNjDrVFUvOBEYfMuuOksuviVnCSyogHzfjNhiISwh1/CnQL6N3fbuIbl3OEXs0JA3eVU4b0SrdQR+c7c7Mqfk319MudprHd3X8qJd4rw10KTftqBW87VifLhnwoJ5kJnUL2l+D+k1+AFp4WIc6wpQTifUbaSlbzYPk7JOzC/H3JPXMxTB1p2y+hZwjEjEJaj4mT2pGckUE2MKjUGBqpmynNBx6fUKyXlHpbUDDcQWJ1mno0fpIua5pauzOPNc9jJNYJMWbhKRK3HK2HBcL4NpRJo50U6TAymw7+exJcQ3SIsFRQtwey1HmCf70mWWkigCzUamnq7nJH2rC4EfKRO9MrOCuepv5aYQDnx8vnBwzJkm4ubiXaXM/AJ72+1ZBdM6NNFuaKhm4FyZDXnKK5Z4E3fii6zZB0DDfeY9HFKyjJTbLuizNXpqN/3rJfGTSB3MmoFj6zNNrpNvMIc5h50SnXmzxdr/Et1pMhUCbi1eMnEeMtdNLUcGHdT+gabhUz6sSrJhqAwxTDEyCtWo9vkME/vSgcKplMeCoxh639o15n0BcYzq/OnhYjuScKuj9Zck4r6In0Wz8mTEWl7HfdmHTx5JbKy8iy9s8Gih3ckK9SbEXzdZEb4YFh+gIp7ZGt+B8zBoS0eJhQNahuoUc3yPEldevrcTkLR4QWji0bM6rLAUorgZ/dDvHs5ZxJIp0a4vdVr3nBSj31Ih48/YC+dKHoE/tb0La56l2s32QzghlgSBbdDUOSZSwbHQFes/841ThBAxv3Cde+Z0ldl8342y1qSWHPp6nRy9x4LR9B0BG3a3vXKsshl1dFR1eeGyFh7+7F6y4qS4wKnnqiHVThVWj5oUwfAGPFvc6Tui3sF76nMbi6oAY+MFNsWscPZW+ym0nPuvCKpyICBhswnXYRIXqj7cINCjvnbk1bqMHXCkLkFC/79hEUmEZNM8e9PHm2zkt1l/BWn/Eek15onxRK8NOnhpkzi/P7pn23S0CvF18jjB/5E4f8RD/ndL8at+7EDUsdNDxNcqrmx0JDRg4FsdZdBnIgVRINw61GFsOb3JQNkRQzXoNMlHezDlGDRm9sJefQ5GOTdWHFIcIyQdymrgZ6G2l4cTE1jU4KMuBVZzncUnzpGHqmLvyKTBCKqvHtqg4izPZ+f38GsQYqAlQqFyM46kbQmTdjrDkzx3JjqSpx/Pofet7uAsXeiYC5C7Y6M5jg/7t7en2t1fgGHdFQYm2K077tH3oB7Wl2u4KxkH98qqHS4YuqWWi+O7+qGTjlX1XlPaaTlHvFqXuklmVEVZwfoKgycIa4eGDIpS52h8AJb+GCq8rJJXxdX30MPWZskYf7oLNUr5F73Jo5qYGT2sGku42u37EyA2dJ3I731G2Z1soxWRyP8/SnScdjA+oK6e6Gm6PfcnJ7lYJ7Y96YRHATfket+IaHyF6Xq/+p+KVJEcV2MmAAtRokhJOvuJdXzD+1FY6NnvO6zbYp+Uh0KuGs5sbxh8hAsICVssjQtJM7MdD5WXci8svALBAL6uGcNwha8slED7GwT2i3LGOMqPraEV3pHBndJNOBU5aKA/Tzj4odhJ9DnGylV2LXypaTB+jOEBthuXyKq7dfjoVoExBZRcKsfzGuUSBAph79GaDzWpsuwitudFDg7WxO39hDfl91IgCA7MCU2n/FEEqVkmyL5YmChOfeFikTAw056p8K7bvODx9TIN0ITluVTQoQnrvgRVQ8XAyAMSVVVqJIvZtOBlwhFkDql2iTn21SsySJbR5E97MC7Iiu6FBfc9QLPMitJAkH6b+6oLujhKUEKhyLRgFnv+H3zFtAgFcUQHROwg2EzkSPLuHiwj6HnoKbcfEQ05HSXHCj+79euzZpn9WOMtgU7WTX4cfN6tP51h/Ojoxkn5oRa/UJcNoMslg5CB8IasaVOBSEIwXB3jhsa4xqBN3ARaYSbqaT1WYu08FWJW60f/4szEUGtKH+m0eFMEqZzbz+9HvB93YlsoAYzRCHbEORJwimh/OprWIqx2ycrRrMNBQeNpUsZ645V3pjb00OGSz+2thRpy10uEp7IuffHmWnTRXYT9PCpJaobNZ/6VKHm7/b8Svs3idzN5nuwagM7kFz4vGkdk1Rq6pXEhpEI0byvxQcqR6+pAYT290NkIQdXI9s49MOTN5UYDbeopWHkpdyqdRI3xjhVNTUXgAnUEXzTsx5lp3QILFzau1a3LloxdYm850hQj589wJ6y0dC830QeiBO2aVyg6ZeOjc/fzPUSVK8JrloisdaDU8kagQH7U5DO3lNq/MmH83A+h2rpb69MZNKznGGUHYUl16Pkmocxg4Ow1/LabmPwocTiND70MxtFg3skVUeiK/Cr2JqDT4Wdx/XglYSRnjEMcdWnXTlXHudCU1I8Ph3spQ5fwcO/8YlZcVfEpMRoIedApZO+XZe39MsbzfZpT+NpQ6ffBqJ+ouA9nX0i33GcRoGS/T5TF5khw5rxWTROdFkJUUzBSknbkJO0yhesrY6Wl/1EPQiaIjLgfvJ8GXKDCmZMHawgmd6BUiJXCP1ZC+yV4Emgf3Wcky0B5/dgp7h+70AAA==" alt="Session 4 third man run diagram">
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟨 Training 2</h3>
+          <span class="pill">10 min</span>
+        </div>
+        <p><strong>Control + shoot (pass forward)</strong></p>
+        <p><a href="https://www.youtube.com/watch?v=mV4hmg-zwBg" target="_blank">Video link</a></p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'instructions')">📋 Instructions</button>
+        <div class="toggle-box instructions">
+          <ol start="5">
+            <li>2 lanes of players. One player in the middle passes forward. The receiving player goes around the defender cones and shoots.</li>
+            <li>Repeat the same drill, but replace the cones with a real defender after the first version.</li>
+          </ol>
+        </div>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Shoot to the left and right of the defender or cones</li>
+            <li>Use both strong foot and weak foot</li>
+            <li>First touch out of feet</li>
+            <li>Shoot early if you can</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+
+      <div class="card drill">
+        <div class="drill-header">
+          <h3>🟥 Game</h3>
+          <span class="pill">15–20 min</span>
+        </div>
+        <p>4v4 — focus on control.</p>
+
+        <button class="btn btn-blue" onclick="toggleBox(this, 'coaching')">🎯 Coaching Points</button>
+        <div class="toggle-box coaching">
+          <ul>
+            <li>Good first touch</li>
+            <li>Control before pass</li>
+            <li>Stay available</li>
+            <li>Play with confidence</li>
+          </ul>
+        </div>
+
+        <textarea placeholder="Comments during the session..."></textarea>
+        <div class="comment-tools">
+          <button class="btn btn-purple" onclick="voiceToText(this)">🎤 Speak</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_PREFIX = 'u8planner_';
+
+    const squadPlayers = [
+      "Charlie",
+      "Eric",
+      "Freddie",
+      "Henry",
+      "Rafferty",
+      "Sebastian",
+      "Timéo"
+    ];
+
+    const reviewAttributes = [
+      "Speed",
+      "Focus",
+      "Effort",
+      "Confidence",
+      "Ball Control",
+      "Dribbling",
+      "Passing",
+      "Shooting",
+      "Vision",
+      "Positioning",
+      "Game Understanding",
+      "Defense"
+    ];
+
+    const reviewRatings = [
+      "",
+      "Difficult",
+      "Developing",
+      "Solid",
+      "Good",
+      "Excellent"
+    ];
+
+    function saveValue(key, value) {
+      localStorage.setItem(STORAGE_PREFIX + key, value);
+    }
+
+    function loadValue(key) {
+      return localStorage.getItem(STORAGE_PREFIX + key);
+    }
+
+    function showSession(id, btn = null) {
+      document.querySelectorAll('.session').forEach(section => {
+        section.classList.remove('active');
+      });
+      document.getElementById(id).classList.add('active');
+
+      document.querySelectorAll('.tab-btn').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      if (btn) {
+        btn.classList.add('active');
+      } else {
+        const linkedBtn = document.querySelector(`[data-session-btn="${id}"]`);
+        if (linkedBtn) linkedBtn.classList.add('active');
+      }
+
+      saveValue('activeSession', id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleBox(button, className) {
+      const parent = button.closest('.drill, .card');
+      const target = parent.querySelector('.' + className);
+      if (target) target.classList.toggle('show');
+    }
+
+    function toggleReviewPanel(button) {
+      const wrap = button.closest('.review-toggle-wrap');
+      const panel = wrap.querySelector('.review-panel');
+      if (panel) {
+        panel.classList.toggle('show');
+      }
+    }
+
+    function voiceToText(button) {
+      const container = button.closest('.question-block, .drill, .card');
+      const textarea = container.querySelector('textarea');
+      if (!textarea) return;
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('Speech-to-text is not supported on this browser.');
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        textarea.value += (textarea.value.trim() ? ' ' : '') + transcript;
+        saveAutosaveElement(textarea);
+      };
+
+      recognition.onerror = function() {
+        alert('Voice input did not work. Please try again.');
+      };
+
+      recognition.start();
+    }
+
+    function getAutosaveKey(el, type, index) {
+      return el.dataset.saveId || `${type}-${index}`;
+    }
+
+    function saveAutosaveElement(el) {
+      if (!el.dataset.autosaveKey) return;
+
+      if (el.type === 'checkbox') {
+        saveValue(el.dataset.autosaveKey, el.checked);
+      } else {
+        saveValue(el.dataset.autosaveKey, el.value);
+      }
+    }
+
+    function setupAutosave() {
+      document.querySelectorAll('textarea').forEach((el, index) => {
+        const key = getAutosaveKey(el, 'textarea', index);
+        el.dataset.autosaveKey = key;
+
+        const saved = loadValue(key);
+        if (saved !== null) el.value = saved;
+
+        el.addEventListener('input', () => {
+          saveAutosaveElement(el);
+        });
+      });
+
+      document.querySelectorAll('input[type="checkbox"]').forEach((el, index) => {
+        const key = getAutosaveKey(el, 'checkbox', index);
+        el.dataset.autosaveKey = key;
+
+        const saved = loadValue(key);
+        if (saved !== null) el.checked = saved === 'true';
+
+        el.addEventListener('change', () => {
+          saveAutosaveElement(el);
+        });
+      });
+    }
+
+    function restoreSession() {
+      const savedSession = loadValue('activeSession');
+      if (savedSession && document.getElementById(savedSession)) {
+        showSession(savedSession);
+      } else {
+        showSession('s0');
+      }
+    }
+
+    function getStorageKey(sessionId, playerName, attributeName) {
+      return `u8planner-review-${sessionId}-${playerName}-${attributeName}`;
+    }
+
+    function saveReviewValue(sessionId, playerName, attributeName, value) {
+      const key = getStorageKey(sessionId, playerName, attributeName);
+      localStorage.setItem(key, value);
+    }
+
+    function loadReviewValue(sessionId, playerName, attributeName) {
+      const key = getStorageKey(sessionId, playerName, attributeName);
+      return localStorage.getItem(key) || "";
+    }
+
+    function createRatingSelect(sessionId, playerName, attributeName) {
+      const select = document.createElement('select');
+      select.name = `${sessionId}-${playerName}-${attributeName}`;
+
+      reviewRatings.forEach(rating => {
+        const option = document.createElement('option');
+        option.value = rating;
+        option.textContent = rating === "" ? "-" : rating;
+        select.appendChild(option);
+      });
+
+      select.value = loadReviewValue(sessionId, playerName, attributeName);
+
+      select.addEventListener('change', function() {
+        saveReviewValue(sessionId, playerName, attributeName, this.value);
+      });
+
+      return select;
+    }
+
+    function resetSessionReview(sessionId) {
+      const confirmReset = confirm("Reset all player ratings for this session?");
+      if (!confirmReset) return;
+
+      squadPlayers.forEach(player => {
+        reviewAttributes.forEach(attr => {
+          const key = getStorageKey(sessionId, player, attr);
+          localStorage.removeItem(key);
+        });
+      });
+
+      const session = document.getElementById(sessionId);
+      if (!session) return;
+
+      const selects = session.querySelectorAll('.review-panel select');
+      selects.forEach(select => {
+        select.value = "";
+      });
+    }
+
+    function buildReviewTable(sessionId) {
+      const wrap = document.createElement('div');
+      wrap.className = 'card review-toggle-wrap';
+
+      const btn = document.createElement('button');
+      btn.className = 'review-toggle-btn';
+      btn.type = 'button';
+      btn.textContent = 'Coach Notes';
+      btn.onclick = function() {
+        toggleReviewPanel(this);
+      };
+
+      const panel = document.createElement('div');
+      panel.className = 'review-panel';
+
+      const note = document.createElement('div');
+      note.className = 'review-note';
+      note.textContent = 'Private player review - hidden by default. Changes save automatically on this device.';
+      panel.appendChild(note);
+
+      const resetBtn = document.createElement('button');
+      resetBtn.className = 'btn btn-blue';
+      resetBtn.style.marginBottom = '10px';
+      resetBtn.textContent = 'Reset Session Review';
+      resetBtn.onclick = function () {
+        resetSessionReview(sessionId);
+      };
+      panel.appendChild(resetBtn);
+
+      const table = document.createElement('table');
+      table.className = 'review-table';
+
+      const thead = document.createElement('thead');
+      const headRow = document.createElement('tr');
+
+      const nameHead = document.createElement('th');
+      nameHead.textContent = 'Name';
+      headRow.appendChild(nameHead);
+
+      reviewAttributes.forEach(attr => {
+        const th = document.createElement('th');
+        th.textContent = attr;
+        headRow.appendChild(th);
+      });
+
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+
+      squadPlayers.forEach(player => {
+        const row = document.createElement('tr');
+
+        const nameCell = document.createElement('td');
+        nameCell.textContent = player;
+        row.appendChild(nameCell);
+
+        reviewAttributes.forEach(attr => {
+          const td = document.createElement('td');
+          const select = createRatingSelect(sessionId, player, attr);
+          td.appendChild(select);
+          row.appendChild(td);
+        });
+
+        tbody.appendChild(row);
+      });
+
+      table.appendChild(tbody);
+      panel.appendChild(table);
+
+      wrap.appendChild(btn);
+      wrap.appendChild(panel);
+
+      return wrap;
+    }
+
+    function addReviewTablesToSessions() {
+      const sessionIds = ['s0', 's1', 's2', 's3', 's4'];
+
+      sessionIds.forEach(sessionId => {
+        const session = document.getElementById(sessionId);
+        if (!session) return;
+
+        if (!session.querySelector('.review-toggle-wrap')) {
+          session.appendChild(buildReviewTable(sessionId));
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      addReviewTablesToSessions();
+      setupAutosave();
+      restoreSession();
+    });
+  </script>
+</body>
+</html>
